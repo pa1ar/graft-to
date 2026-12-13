@@ -1,4 +1,10 @@
 {
-  "bunVersion": "1.x"
+  "bunVersion": "1.x",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://1ar.io/tools/graft/app/",
+      "permanent": true
+    }
+  ]
 }
-
