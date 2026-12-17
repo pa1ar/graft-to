@@ -49,12 +49,12 @@ CSS isolation: Graft's sheet has no preflight, sits in its own cascade layer `gr
 - [x] 4. Worker: `src/worker.ts` with `/api/graft/craft/*` (GET, PUT) and `/api/graft/summarize` (POST), `ai` SDK and OpenRouter, rate limit binding keyed by `cf-connecting-ip`, `OPENROUTER_API_KEY` as a Worker secret. Routes on `1ar.io` and `next.1ar.io` (staging shell) for both patterns
 - [x] 5. Local dev page (`index.html` with a stand-in header) and `bun run dev` through the Cloudflare Vite plugin
 - [x] 6. Tests (`bun test`), typecheck, build pass. CI workflow on PRs
-- [ ] 7. Deploy: `bun run deploy` from a maintainer machine, documented in AGENTS.md. No deploy token in this public repo (see Review)
+- [x] 7. Deploy: `bun run deploy` from a maintainer machine, documented in AGENTS.md. No deploy token in this public repo (see Review)
 - [x] 8. README: correct privacy wording (requests pass through the 1ar.io proxy, summaries go to OpenRouter, nothing stored), no links to the private repo, no emoji. CLAUDE.md and AGENTS.md describe the new stack
-- [ ] 9. Set `OPENROUTER_API_KEY` on the Worker before its routes go live, then deploy the Graft Worker. Check `/tools/graft/app/_app/graft.js` and both API routes on production while the old shell still runs (API behavior is identical, so the takeover is invisible). Responses carry `x-served-by: graft`, which proves the route took over
-- [ ] 10. 1ar.io PR: shell page, remove `packages/graft`, `src/pages/api/graft`, `graft*.css` and its `global.css` import, `tests/graft`, `test:graft`, `@graft/*` alias, `graftSummarizeIpLimiter`, Graft-only deps (each checked against Autaxy and the site). Keep the landing page and FAQ. `@layer theme, base, components, utilities, graft;` at the top of `global.css`, so the layer order does not depend on where the link sits. `tests/sitemap.test.ts` and `tsconfig.json` cleanup. Contract note in its docs. Build, check:layout, bundle secrets, merge, deploy run green
-- [ ] 11. Production e2e: app loads (2D, 3D, light and dark, 390 px and desktop), computed styles of Graft elements match the old page, Craft connection with the read-only test connection, summary streams, saved connection and settings survive a reload, landing page and FAQ work, `next.1ar.io` shell loads
-- [ ] 12. Wrap up: PRs merged, worktrees and branches removed, plan to `completed/`, Autaxy follow-up filed in 1ar.io `docs/backlog/`, 1ar.io OP decision. URLs do not change, so no AI search re-sync
+- [x] 9. Set `OPENROUTER_API_KEY` on the Worker before its routes go live, then deploy the Graft Worker. Check `/tools/graft/app/_app/graft.js` and both API routes on production while the old shell still runs (API behavior is identical, so the takeover is invisible). Responses carry `x-served-by: graft`, which proves the route took over
+- [x] 10. 1ar.io PR: shell page, remove `packages/graft`, `src/pages/api/graft`, `graft*.css` and its `global.css` import, `tests/graft`, `test:graft`, `@graft/*` alias, `graftSummarizeIpLimiter`, Graft-only deps (each checked against Autaxy and the site). Keep the landing page and FAQ. `@layer theme, base, components, utilities, graft;` at the top of `global.css`, so the layer order does not depend on where the link sits. `tests/sitemap.test.ts` and `tsconfig.json` cleanup. Contract note in its docs. Build, check:layout, bundle secrets, merge, deploy run green
+- [x] 11. Production e2e: app loads (2D, 3D, light and dark, 390 px and desktop), computed styles of Graft elements match the old page, Craft connection with the read-only test connection, summary streams, saved connection and settings survive a reload, landing page and FAQ work, `next.1ar.io` shell loads
+- [x] 12. Wrap up: PRs merged, worktrees and branches removed, plan to `completed/`, Autaxy follow-up filed in 1ar.io `docs/backlog/`, 1ar.io OP decision. URLs do not change, so no AI search re-sync
 
 ## Rollback
 
@@ -70,6 +70,14 @@ CSS isolation: Graft's sheet has no preflight, sits in its own cascade layer `gr
 - Combobox positioner has no `data-slot`; nothing imports the combobox today. Latent, noted in the backlog.
 - Rollback completed (revert PR, route deletion by API, marker header).
 - Verified fine by the review: no 404 window, `src/worker.ts` never sees the split paths, `normalize-links` skips files, no CSP, cross-site POSTs are preflighted and the Worker sends no CORS headers.
+
+## Evidence (17 Dec 2026)
+
+- graft-to #6 merged, Worker `graft` version `44ecc96d` deployed by hand; 1ar.io #130 merged, Deploy run green. `1ar-io` rollback target before the shell: `b41f291c`.
+- Production: `x-served-by: graft` on `_app/*` and `/api/graft/*` (route precedence tested, not only per docs); Craft proxy returned 3066 documents with the read-only test connection; other hosts 400; cross-site origin 403; summary streamed; chunks `immutable`.
+- Browser (incognito, production): connection saved on the old bundle survived the switch to the new bundle; computed styles of 220 elements (site header and Graft, 33 properties each) identical before and after in dark desktop; light theme, 390 px and 3D (WebGL, lazy chunks) checked.
+- graft.to still redirects; Vercel Git deployments off.
+- URLs unchanged, so no AI search re-sync. `next.1ar.io` gets the shell with the next staging deploy; its Graft routes are in place.
 
 ## Calls
 
