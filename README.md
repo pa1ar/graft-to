@@ -2,194 +2,140 @@
 
 **Graph visualization for Craft documents**
 
-> Graft creates an interactive graph of your Craft document connections, making it easy to see how your notes relate to each other.
+Graft draws your Craft space as an interactive 2D or 3D graph of documents, links, tags and folders, so you can see how your notes relate to each other.
 
-[![Try Graft](https://img.shields.io/badge/Try-Graft-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft/app/) [![Read on 1ar.io](https://img.shields.io/badge/Read_on-1ar.io-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft/) [![Sponsor](https://img.shields.io/badge/Sponsor-♥-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft)
+[![Try Graft](https://img.shields.io/badge/Try-Graft-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft/app/) [![Read on 1ar.io](https://img.shields.io/badge/Read_on-1ar.io-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft/) [![Sponsor](https://img.shields.io/badge/Sponsor-1ar.io-fcc800?style=for-the-badge&labelColor=1a1a1a)](https://1ar.io/tools/graft/)
 
-![Graft 2D Graph Visualization](./public/graft-to-2d.png)
-*Interactive 2D force-directed graph showing document connections*
+![Graft 2D graph](./docs/images/graft-to-2d.png)
+*Interactive 2D force-directed graph of document connections*
 
-> **Graft now runs at [1ar.io/tools/graft/app/](https://1ar.io/tools/graft/app/).** Since December 2026, graft.to redirects there. Saved Craft connections stay in the old origin's browser storage, so reconnect once on the new page. The 1ar.io copy lives in [pa1ar/1ar.io](https://github.com/pa1ar/1ar.io) under `packages/graft`.
+Graft runs at [1ar.io/tools/graft/app/](https://1ar.io/tools/graft/app/). This repository holds its full source and deploys it. graft.to redirects to the app.
 
 ## Features
 
-- **Interactive Graph**: Force-directed layout shows document relationships
-- **Privacy First**: All API calls happen in your browser - neither your API URL nor the content of your notes never touches our servers
-- **Progressive Fetching**: Update graph on demand without re-fetching the entire graph
-- **Node Preview**: Click any node to see connections to other documents
-- **Graph Statistics**: See connection counts, orphan nodes, and most-connected documents
-- **Direct Links**: Open documents directly in Craft app
-- **3D Visualization**: View your graph in 3D with orbit controls
-- **Fun Effects**: "New Year" mode with bloom and colored nodes (pro tip: you can use it on second monitor during that holiday season 🎄)
+- **Interactive graph**: a force-directed layout of document relationships
+- **Local graph data**: the graph is built and cached in your browser (IndexedDB)
+- **Incremental refresh**: only documents changed since the last sync are fetched again
+- **Node preview**: click a node to see its connections and open it in Craft
+- **Summaries**: a short AI summary of a note, on request
+- **Tag rename**: rename a tag across the whole space (asks first, writes through the Craft API)
+- **Graph statistics**: connection counts, orphan nodes and the most connected documents
+- **3D view**: orbit controls, labels and a bloom mode
 
-![Graft 3D Graph Visualization](./public/graft-to-3d.png)
-*3D graph visualization*
+![Graft 3D graph](./docs/images/graft-to-3d.png)
+*3D graph view*
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+You need:
 
-- A Craft account 
-- Your Craft API URL (from Craft Imagine)
-- Your Craft API Key (from Craft Imagine)
+- A Craft account
+- A Craft API URL and key (from Craft Imagine)
 
-![Craft API URL and Key Location in Imagine](./public/craft-imagine.png)
-*Here is where you get your Craft API URL and Key in Imagine*
+![Where to find the Craft API URL and key in Imagine](./docs/images/craft-imagine.png)
+*Where to find the Craft API URL and key in Imagine*
 
-## How It Works
+## How it works
 
-1. **Connect to Craft**: Enter your Craft API URL and Key
-2. **Fetching Documents**: Retrieval will start automatically after connecting 
-3. **Extracting Links**: The app will parse your notes and extract links between documents
-4. **Building Graph**: The app will create nodes and edges from document relationships
-5. **Visualizing**: The app will render an interactive force-directed graph
-6. **Refreshing**: You can refresh the graph data and re-render the graph on demand. The app uses stored `last modified at` timestamps to perform incremental updates, only fetching documents that have changed since the last sync
-7. **Disconnecting**: You can disconnect from Craft, which will remove the credentials from the browser local storage and clear the graph data
-8. **Clearing Cache**: You can also just clear the cache and refresh the graph on demand, e.g. if there are issues
+1. **Connect**: enter your Craft API URL and key. Graft saves them in your browser's `localStorage`.
+2. **Fetch**: Graft loads your documents through the Craft API proxy (see below).
+3. **Extract**: it reads links, tags and folders from the documents.
+4. **Build and draw**: it turns them into nodes and edges and renders the graph.
+5. **Refresh**: it compares `lastModifiedAt` timestamps and fetches only what changed.
+6. **Disconnect**: removes the credentials from `localStorage` and clears the cached graph.
+7. **Clear cache**: rebuilds the graph from scratch, for example after a sync problem.
 
-![Conecting Graft to Craft](./public/graft-how-to-connect.png)
+![Connecting Graft to Craft](./docs/images/graft-how-to-connect.png)
 *Paste your Craft API credentials and click "Save connection"*
 
-## Development 
+## Privacy
 
-### Running locally
+What passes through a server, and what stays:
 
-To run Graft locally, you can clone this repository and run the development server with [bun](https://bun.sh):
+- **Craft requests go through a proxy.** Browsers cannot call the Craft API from another site (CORS), so each request goes to `1ar.io/api/graft/craft/...` with your API URL and key in request headers. The proxy, a Cloudflare Worker, forwards it to Craft and returns the answer. It accepts only `https` Craft hosts (`craft.do` and its subdomains). It does not store or log your credentials or note content.
+- **Summaries go to OpenRouter.** When you ask for a summary, the Worker loads that note from Craft and sends its text to a language model through [OpenRouter](https://openrouter.ai/) (currently `google/gemini-2.5-flash-lite`). The summary streams back to you. Graft stores neither the note nor the summary. OpenRouter and the model provider handle the text under their own terms.
+- **Your browser keeps the rest.** Credentials stay in `localStorage`, the graph cache in IndexedDB. Nothing about your space is stored on a server.
+- **Usage counts.** Graft sends a few named events (for example "Connection Success", "Open in Craft", "Summarize Note") to the 1ar.io site log, plus page views. They carry no document names, tags, IDs or API details. Browsers that send Global Privacy Control are not counted. The 1ar.io page also loads Cloudflare Web Analytics.
 
-```bash
-# Install dependencies
-bun install
-
-# Run development server
-bun dev
-```
-
-### Self-hosting
-
-To deploy Graft, you can use Vercel:
-
-1. Push to GitHub (the repo must not be public)
-2. Import to Vercel via dashboard on Vercel
-3. Deploy (no configuration needed - `vercel.json` handles Bun setup)
+Please review the code and open an issue if something here is wrong.
 
 ## Architecture
 
-### Tech Stack
+```
+browser
+  1ar.io/tools/graft/app/          page from the 1ar.io site: header, theme, <div id="graft-root">
+  1ar.io/tools/graft/app/_app/*    this repo: graft.js, graft.css, chunks, demo graph (static assets)
+  1ar.io/api/graft/craft/*         this repo: Craft API proxy (GET, PUT)
+  1ar.io/api/graft/summarize       this repo: note summaries (POST, rate limited)
+```
 
-- **Runtime**: Next.js 16 on Bun (via Vercel)
-- **Graph**: react-force-graph-2d & react-force-graph-3d
-- **UI**: shadcn/ui with Craft-inspired design
-- **Analytics**: Vercel Analytics
+- **App**: React 19, react-force-graph-2d and react-force-graph-3d (three.js loads only for the 3D view), shadcn/ui on Radix, Tailwind CSS 4. Built with Vite.
+- **Worker**: one Cloudflare Worker (`src/worker/index.ts`) on two route patterns. Static assets answer `_app/*`; the Worker code answers `/api/graft/*`.
+- **Styles**: the page already has the site's Tailwind build. `scripts/scope-css.mjs` puts Graft's sheet in its own cascade layer and scopes it to Graft elements, so neither stylesheet changes the other. The page contract is in [docs/integration.md](./docs/integration.md).
 
-### Privacy-First Proxy
+### Graph library
 
-Browsers block direct requests from one domain (like `graft.to`) to another (like Craft's API) due to [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) security policies. To work around this, Graft uses a proxy:
-
-1. **Your browser** stores your API credentials in `localStorage` (never sent to our servers for storage)
-2. **When making API calls**, your browser sends requests to our Next.js server at `/api/craft/[...path]` with your credentials in request headers
-3. **Our server** immediately forwards the request to Craft's API using those credentials
-4. **Craft's API** responds to our server, which then forwards the response back to your browser
-
-Your credentials exist only in the request headers during this process - they're never logged, stored in a database, or persisted on the server. The proxy is just a pass-through that enables the browser to communicate with Craft's API.
-
-Feel free to review our code, find bugs and create issues if you find any.
-
-### Incremental Updates with Chronological Tracking
-
-Graft stores document metadata (including `lastModifiedAt` timestamps) in IndexedDB. When refreshing the graph, it performs incremental updates by:
-
-1. **Comparing timestamps**: Compares cached `lastModifiedAt` with current document timestamps
-2. **Detecting changes**: Only re-fetches documents that have been modified, added, or deleted
-3. **Efficient updates**: Avoids re-fetching unchanged documents, significantly reducing API calls
-
-This enables fast refresh operations that only update what's changed since the last sync, rather than rebuilding the entire graph from scratch.
-
-### Reusable Graph Library
-
-The core graph processing logic lives in `lib/graph/` and is framework-agnostic. You can use the logic and build it into your own app. Or you can extract and use this library independently:
+The graph logic in `src/lib/graph/` has no UI or framework code:
 
 ```typescript
-import { createFetcher } from '@/lib/graph'
+import { createFetcher } from "@graft/lib/graph"
 
 const fetcher = createFetcher(apiUrl, apiKey)
 const graph = await fetcher.buildGraph({
-  onProgress: (current, total, message) => {
-    console.log(`${current}/${total}: ${message}`)
-  }
+  onProgress: (current, total, message) => console.log(`${current}/${total}: ${message}`),
 })
 ```
 
-### Project Structure
+### Project structure
 
 ```
-lib/graph/          # Standalone graph library
-├── types.ts        # TypeScript types
-├── parser.ts       # Link extraction and graph building
-├── fetcher.ts      # Craft API client
-├── cache.ts        # IndexedDB caching layer
-└── index.ts        # Public exports
-
-components/
-├── graph/          # Graph visualization components
-│   ├── force-graph.tsx      # 2D graph component
-│   ├── force-graph-3d.tsx   # 3D graph component
-│   ├── graph-controls.tsx   # Connection & settings UI
-│   └── node-preview.tsx     # Node detail preview
-└── ui/             # shadcn/ui components
-
-app/
-├── page.tsx        # Main graph visualization page
-└── api/            # API proxy routes
-    └── craft/      # Craft API proxy
+src/
+├── main.tsx            bundle entry, mounts on #graft-root
+├── components/
+│   ├── App.tsx         the app
+│   ├── graph/          2D and 3D graph, controls, node preview, tag rename
+│   └── ui/             shadcn/ui components
+├── hooks/              use-craft-graph
+├── lib/graph/          graph library: types, parser, fetcher, cache, tag rename
+├── api/                Craft proxy and summary input (used by the Worker)
+├── worker/index.ts     the Cloudflare Worker
+└── styles/             graft.css (Tailwind entry), app.css, graft-tailwind.css
+tests/                  bun tests
+scripts/                post-build CSS scoping, demo graph builder
+index.html, dev/        local dev page that stands in for the 1ar.io page
 ```
 
-### Security
+## Development
 
-- API credentials (URL and key) stored in browser `localStorage` only
-- Credentials passed via headers, never stored on server
-- Proxy route forwards requests without logging or persistence
-- No database, no data retention
+Requires [Bun](https://bun.sh).
 
-### Analytics
+```bash
+bun install
+bun run dev:api   # Worker with the API on http://localhost:8787 (wrangler dev)
+bun run dev       # app on http://localhost:5173/tools/graft/app/_app/
+```
 
-Graft uses [Vercel Analytics](https://vercel.com/analytics) to collect anonymous usage metrics. This helps us understand how the application is being used and identify areas for improvement.
+For summaries in local dev, put `OPENROUTER_API_KEY=...` in `.dev.vars` (ignored by git).
 
-**What we collect:**
-- Page views and navigation patterns
-- Basic device information (browser type, screen size)
-- Performance metrics (page load times, Core Web Vitals)
-- Geographic region (country-level, not precise location)
-- Custom events:
-  - "Connection Success": Tracks when a user successfully connects to Craft API (timestamp only, no credentials or user data)
-  - "Session End": Tracks session duration in seconds when user leaves the page
-  - "Open in Craft": Tracks when users click to open a document in Craft app (only the click count, no document information)
+```bash
+bun run test        # unit tests
+bun run typecheck
+bun run build       # dist/ for the Worker
+```
 
-**What we do NOT collect:**
-- Content from your Craft documents
-- Your Craft API credentials or API keys
-- Document titles, IDs, or any document metadata
-- Any data stored in your browser's `localStorage` or `IndexedDB`
-- Personal information (names, email addresses, IP addresses)
-
-**Privacy notes:**
-- All analytics data is aggregated and anonymized
-- No personal data is sent to 3rd party telemetry services
-- Your Craft document content never leaves your browser
-- You can block analytics using ad blockers or browser privacy settings - the application will continue to function normally
-
-The analytics script is served from `/_vercel/insights/script.js` and may be blocked by privacy-focused browser extensions. This is expected behavior and will not affect the functionality of Graft. Feel free to review the code to check our claims. If you find any issues, please let us know.
+Demo graph: `API_URL='...' API_KEY='...' bun scripts/build-demo-graph.ts` writes `public/demo-graph.json`.
 
 ## License
 
 MIT
 
-## Future Development 
+## Background
 
-I have built the project as an experiment, motivated by Craft's [winter hackathon challenge](https://documents.craft.me/Zjbc632wOHlzX6). If the project will get any significant traction, I will continue to develop it into a product, as there are many more features one can imagine to build on top of this foundation. For example: 
+I built Graft as an experiment for Craft's [winter hackathon challenge](https://documents.craft.me/Zjbc632wOHlzX6). Ideas for later:
 
-- RAG-based similarity graph for linking even unlinked docs
-- Linking proposals based on semantic similarity
+- A similarity graph that links documents without explicit links
+- Link suggestions based on semantic similarity
 - Summaries of recent changes in your space
-- Themes support (see [my Craft document](https://1ar.craft.me/graft) for inspiration images, scroll down)
+- Themes (inspiration images in [my Craft document](https://1ar.craft.me/graft))
 - More visualization options
-- Augmented reality support - imagine seeing your graph with documents and notes in your AR glasses!
+- AR: your graph in AR glasses

@@ -1,0 +1,21 @@
+# Typecheck, tests and build on every PR and push to main. Deploys are manual
+# (AGENTS.md), so this workflow holds no Cloudflare credentials.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check

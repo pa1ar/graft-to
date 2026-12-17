@@ -1,50 +1,49 @@
 # CLAUDE.md
 
-## Project Overview
+Project rules: [AGENTS.md](AGENTS.md).
 
-Graft — interactive 2D/3D force-directed graph visualization for Craft documents. Shows connections via links, tags, and folders. Privacy-first: all processing in browser, server is a CORS proxy only.
+## Overview
+
+Graft: interactive 2D and 3D force-directed graph of a Craft space (links, tags, folders). The browser builds the graph; the Worker only proxies Craft requests (CORS) and makes note summaries.
 
 ## Commands
 
 ```bash
-bun dev            # dev server (localhost:3000)
-bun build          # production build
-bun test           # unit tests (lib/graph/__tests__/)
-bun lint           # ESLint
+bun run dev:api    # wrangler dev, API on :8787
+bun run dev        # Vite dev page (index.html stands in for the 1ar.io page)
+bun run test       # bun tests in tests/
+bun run typecheck
+bun run build      # vite build + scripts/postbuild.mjs (CSS scoping, _headers)
+bun run deploy     # check + wrangler deploy
 ```
 
-## Tech Stack
+## Stack
 
-- Next.js 16 (App Router) on Bun, deployed to Vercel
-- react-force-graph-2d/3d
-- shadcn/ui + Tailwind CSS 4
-- IndexedDB for persistent client-side cache (no TTL)
-- Vercel Analytics
+- React 19, Vite 6, Tailwind CSS 4.3 (pinned to the 1ar.io site's version), shadcn/ui on Radix
+- react-force-graph-2d and react-force-graph-3d, three.js loaded only for 3D
+- Cloudflare Worker with static assets, rate limiting binding, `ai` SDK with OpenRouter
+- IndexedDB cache (no TTL), localStorage for credentials and settings
 
-## Architecture
+## Code map
 
-### CORS Proxy (`app/api/craft/[...path]/route.ts`)
+- `src/main.tsx`: entry, mounts `App` on `#graft-root`
+- `src/components/App.tsx`: app shell, settings, layout
+- `src/lib/graph/`: framework-free graph library. See [`src/lib/graph/CLAUDE.md`](src/lib/graph/CLAUDE.md)
+- `src/components/graph/`: 2D and 3D rendering. See [`src/components/graph/CLAUDE.md`](src/components/graph/CLAUDE.md)
+- `src/api/craft.ts`: Craft proxy (https Craft hosts only) and summary input
+- `src/worker/index.ts`: routes `/api/graft/craft/*` and `/api/graft/summarize`, origin check, rate limit, `x-served-by` header
+- `scripts/scope-css.mjs`: puts graft.css in the `graft` layer and scopes it to `.graft-app` and `[data-slot]` portals
 
-Browser sends `x-craft-url` and `x-craft-key` headers. Proxy forwards to Craft API with `Authorization: Bearer`. No server-side storage or logging.
+## Notes
 
-### Graph Library (`lib/graph/`)
-
-Framework-agnostic, extractable. See [`lib/graph/CLAUDE.md`](lib/graph/CLAUDE.md).
-
-### Graph Visualization (`components/graph/`)
-
-2D/3D rendering with react-force-graph. See [`components/graph/CLAUDE.md`](components/graph/CLAUDE.md).
+- Browser-only code (`localStorage`, IndexedDB, `window`) needs guards where it might run in tests.
+- Import paths use `@graft/*` (tsconfig and Vite alias).
+- The import alias and file layout come from the 1ar.io copy (17 Dec 2026), which replaced the Next.js app of 0.6.3.
 
 ## Craft API
 
-Reference: `../craft-do-api/craft-do-api-docs.md` and `craft-do-openapi.json`
+Reference: the Craft API docs in the `craft-do-api` reference project (OpenAPI spec included).
 
-Key patterns:
-- Links extracted from markdown via `block://` regex, mapped from block IDs to document IDs
-- Tags extracted via hashtag regex with nested path support (`#a/b/c`)
-- Folders fetched from `/folders` endpoint, star topology
-
-## Development Notes
-
-- Browser-only code: graph lib uses `localStorage`, `IndexedDB`, `window` — needs client-side guards in Next.js components
-- Demo graph: `API_URL='...' API_KEY='...' bun scripts/build-demo-graph.ts`
+- Links come from markdown via the `block://` regex and map from block IDs to document IDs
+- Tags come from the hashtag regex with nested paths (`#a/b/c`)
+- Folders come from `/folders`, star topology

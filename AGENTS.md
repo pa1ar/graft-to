@@ -1,37 +1,25 @@
----
-description: Graft - Craft document graph visualization project
-globs: "*.ts, *.tsx, *.html, *.css, *.js, *.jsx, package.json"
-alwaysApply: false
----
+# Graft
 
-# Graft - Craft Document Graph Visualization
+Graft draws a Craft space as a 2D or 3D graph. Public repo `pa1ar/graft-to`. It runs on 1ar.io as its own Cloudflare Worker. Read [CLAUDE.md](CLAUDE.md) for the code map and [docs/integration.md](docs/integration.md) for the contract with the 1ar.io page.
 
-For comprehensive project documentation, see **[CLAUDE.md](CLAUDE.md)** in the project root.
+## Rules
 
-## Quick Links
+- This repo is public. Keep private material out: no links to the private 1ar.io site repo, no internal paths, client names or secrets. The 1ar.io side is described by its public URLs.
+- Plans go to `docs/plans/YYYY-MM-DD-name.md` with checkbox tasks, then `docs/plans/completed/`. Deferred work goes to `docs/backlog/`.
+- Run `bun run check` (typecheck, tests, build) before a PR. UI changes also need a look at `https://1ar.io/tools/graft/app/` after deploy, at 390 px and desktop, light and dark.
+- Changes to the page contract (entry names, mount id, API shapes, layer name) need a matching change in the 1ar.io page. Update `docs/integration.md`.
+- No emoji in docs or UI copy.
 
-- **[Main Documentation](CLAUDE.md)** - Project overview, architecture, getting started
-- **[Graph Library Internals](lib/graph/CLAUDE.md)** - Link/tag/folder extraction, caching, graph building
-- **[Visualization Components](components/graph/CLAUDE.md)** - Color systems, bloom mode, 2D/3D rendering
+## Deploy
 
-## Quick Reference
+Deploys are manual, from a maintainer machine with wrangler logged in to the 1ar labs Cloudflare account. A Cloudflare deploy token cannot be limited to this Worker, so none sits in this public repo.
 
-### Commands
 ```bash
-bun dev          # Start development server
-bun build        # Build for production
-bun lint         # Run ESLint
+bun run deploy            # check, then wrangler deploy (Worker "graft", routes in wrangler.jsonc)
+npx wrangler versions list
+npx wrangler rollback <version-id>
 ```
 
-### Key Paths
-- Graph library: `lib/graph/` (framework-agnostic, reusable)
-- Components: `components/graph/` (React visualization)
-- API proxy: `app/api/craft/[...path]/` (privacy-first CORS proxy)
+Secret: `OPENROUTER_API_KEY` (`npx wrangler secret put OPENROUTER_API_KEY`). After a deploy, check `curl -sI https://1ar.io/tools/graft/app/_app/graft.js` shows `x-served-by: graft` and the app loads.
 
-### Tech Stack
-- Next.js 16 on Bun runtime
-- react-force-graph-2d & react-force-graph-3d
-- shadcn/ui + Tailwind CSS 4
-- IndexedDB for client-side caching
-
-See [CLAUDE.md](CLAUDE.md) for detailed documentation.
+A bad deploy: roll back this Worker first. Deleting its routes (Cloudflare API, zone `1ar.io`, `workers/routes`) breaks the app, because the 1ar.io Worker no longer serves Graft.

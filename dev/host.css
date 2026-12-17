@@ -1,0 +1,9 @@
+/* Local dev only: what the 1ar.io page provides to Graft in production. */
+@import "tailwindcss/preflight.css";
+:root { --header-height: 4rem; font-family: Inter, system-ui, sans-serif; color-scheme: light; }
+html.dark { color-scheme: dark; }
+.dev-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--header-height);
+  display: flex; align-items: center; padding: 0 1rem; font-size: 0.875rem;
+  background: rgb(127 127 127 / 0.15); backdrop-filter: blur(8px);
+}
