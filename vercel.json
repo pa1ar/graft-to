@@ -1,0 +1,18 @@
+{
+  "git": {
+    "deploymentEnabled": false
+  },
+  "bunVersion": "1.x",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://1ar.io/tools/graft/app/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://1ar.io/tools/graft/app/",
+      "permanent": true
+    }
+  ]
+}

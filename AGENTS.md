@@ -10,6 +10,10 @@ Graft draws a Craft space as a 2D or 3D graph. Public repo `pa1ar/graft-to`. It 
 - Changes to the page contract (entry names, mount id, API shapes, layer name) need a matching change in the 1ar.io page. Update `docs/integration.md`.
 - No emoji in docs or UI copy.
 
+## graft.to
+
+graft.to is a Vercel project that 308s every path to the app. Its live deployment predates the Worker. `vercel.json` keeps the redirect rules and turns off Git deployments, so pushes here never replace it. The domain runs to Dec 2027.
+
 ## Deploy
 
 Deploys are manual, from a maintainer machine with wrangler logged in to the 1ar labs Cloudflare account. A Cloudflare deploy token cannot be limited to this Worker, so none sits in this public repo.
