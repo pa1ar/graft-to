@@ -1,0 +1,33 @@
+// The Graft Worker. It serves the app bundle and the API on 1ar.io; the page
+// at /tools/graft/app/ and the landing page at /tools/graft/ belong to the
+// 1ar.io Worker (route 1ar.io/*). Cloudflare picks the most specific route,
+// so these patterns win over 1ar.io/* without changing that Worker.
+// next.1ar.io is the 1ar.io staging Custom Domain; routes take precedence
+// over a Custom Domain on the same hostname, so staging gets Graft too.
+// Docs: https://developers.cloudflare.com/workers/configuration/routing/routes/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "graft",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "1ar.io/tools/graft/app/_app/*", "zone_name": "1ar.io" },
+    { "pattern": "1ar.io/api/graft/*", "zone_name": "1ar.io" },
+    { "pattern": "next.1ar.io/tools/graft/app/_app/*", "zone_name": "1ar.io" },
+    { "pattern": "next.1ar.io/api/graft/*", "zone_name": "1ar.io" }
+  ],
+  // Built by `vite build` into dist/tools/graft/app/_app/. Matching files are
+  // served without running the Worker; _headers marks hashed files immutable.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "none"
+  },
+  // Summaries: 5 per minute per IP, counted per Cloudflare location.
+  "ratelimits": [
+    { "name": "SUMMARIZE_LIMITER", "namespace_id": "1101", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+  // Secret: OPENROUTER_API_KEY (`wrangler secret put OPENROUTER_API_KEY`).
+}

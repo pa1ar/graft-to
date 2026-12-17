@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Graft (local dev)</title>
+    <!-- Stand-in for the 1ar.io shell: preflight, header height, theme class. -->
+    <link rel="stylesheet" href="/dev/host.css" />
+    <script>
+      if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark")
+    </script>
+  </head>
+  <body>
+    <header class="dev-header">Graft local dev (the 1ar.io header sits here in production)</header>
+    <div id="graft-root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+/*
+ * Graft bundle stylesheet, served as /tools/graft/app/_app/graft.css.
+ * The host page (1ar.io) already has preflight, fonts and its own Tailwind
+ * build. scripts/scope-css.mjs post-processes the output: everything goes
+ * into the cascade layer `graft`, which comes after the site's layers, and
+ * every rule in the base, components, utilities and properties layers only
+ * matches Graft elements (.graft-app and Radix portals with data-slot).
+ * Theme variables stay on :root: they equal the site's Tailwind defaults, and
+ * the site's own unlayered :root values still win over a layered sheet.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("../");
+@import "./graft-tailwind.css";
+@import "./app.css";

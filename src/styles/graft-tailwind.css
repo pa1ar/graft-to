@@ -1,0 +1,55 @@
+/*
+ * Tailwind additions for the Graft app, imported by graft.css.
+ * Colors are `@theme inline` with --graft-* sources, so the utilities
+ * (bg-primary, text-muted-foreground, ...) read var(--graft-*) and no
+ * --color-* variable lands on :root, where the site keeps its own tokens.
+ * Values for --graft-* live in app.css.
+ */
+@import "tw-animate-css";
+
+/* From shadcn/tailwind.css (shadcn 3.6.1), inlined to avoid the CLI dependency. */
+@theme inline {
+  @keyframes accordion-down {
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+  }
+  @keyframes accordion-up {
+    from { height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto)); }
+    to { height: 0; }
+  }
+}
+@custom-variant data-open { &:where([data-state="open"]), &:where([data-open]:not([data-open="false"])) { @slot; } }
+@custom-variant data-closed { &:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])) { @slot; } }
+@custom-variant data-checked { &:where([data-state="checked"]), &:where([data-checked]:not([data-checked="false"])) { @slot; } }
+@custom-variant data-unchecked { &:where([data-state="unchecked"]), &:where([data-unchecked]:not([data-unchecked="false"])) { @slot; } }
+@custom-variant data-selected { &:where([data-selected="true"]) { @slot; } }
+@custom-variant data-disabled { &:where([data-disabled="true"]), &:where([data-disabled]:not([data-disabled="false"])) { @slot; } }
+@custom-variant data-active { &:where([data-state="active"]), &:where([data-active]:not([data-active="false"])) { @slot; } }
+@custom-variant data-horizontal { &:where([data-orientation="horizontal"]) { @slot; } }
+@custom-variant data-vertical { &:where([data-orientation="vertical"]) { @slot; } }
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@theme inline {
+  --color-background: var(--graft-background);
+  --color-foreground: var(--graft-foreground);
+  --color-ring: var(--graft-ring);
+  --color-input: var(--graft-input);
+  --color-border: var(--graft-border);
+  --color-destructive: var(--graft-destructive);
+  --color-accent-foreground: var(--graft-accent-foreground);
+  --color-accent: var(--graft-accent);
+  --color-muted-foreground: var(--graft-muted-foreground);
+  --color-muted: var(--graft-muted);
+  --color-secondary-foreground: var(--graft-secondary-foreground);
+  --color-secondary: var(--graft-secondary);
+  --color-primary-foreground: var(--graft-primary-foreground);
+  --color-primary: var(--graft-primary);
+  --color-popover-foreground: var(--graft-popover-foreground);
+  --color-popover: var(--graft-popover);
+  --color-card-foreground: var(--graft-card-foreground);
+  --color-card: var(--graft-card);
+}

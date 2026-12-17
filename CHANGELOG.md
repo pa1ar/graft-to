@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0 - Own Worker on 1ar.io
+
+### Changed
+- Graft runs as its own Cloudflare Worker on 1ar.io (`/tools/graft/app/_app/*`, `/api/graft/*`), built with Vite. The Next.js app is gone; the page stays at `https://1ar.io/tools/graft/app/` with the 1ar.io header
+- Source is the 1ar.io copy, including its fixes: Craft hosts only in the proxy, bound `fetch`, namespaced localStorage keys, Sumr and craft-cli links, demo summaries
+- Styles live in their own cascade layer, scoped to Graft elements
+- Summaries are limited to 5 per minute per IP
+
+### Fixed
+- After a deploy, a tab with an old bundle reloads once instead of failing to open the 3D view
+- README describes what passes through the server (Craft proxy, OpenRouter summaries)
+
+---
+
 ## 0.6.3 - Craft API Resilience
 
 ### Fixed
